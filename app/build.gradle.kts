@@ -43,7 +43,17 @@ val appVerCode: Int by lazy {
     versionCode.toInt()
 }
 val buildNum: String get() = SimpleDateFormat("MMddHH", Locale.ENGLISH).format(Date())
-val appVerName: String = "3.0.37"
+
+// fork 版本号：CI 用 -PappVerName=3.0.37-level.1 覆盖
+val appVerName: String = (findProperty("appVerName") as String?)
+    ?.takeIf { it.isNotBlank() } ?: "3.0.37"
+
+// fork 自签名：release 的 JNI_OnLoad 会用 APK v2 证书 DER 的 MD5 和这个值比对（native-lib.cpp），
+// 不一致会 return -2 拒绝加载。用 -PmoduleSignature=<你的证书 MD5> 覆盖，默认保持官方值。
+val moduleSignature: String = (findProperty("moduleSignature") as String?)
+    ?.takeIf { it.isNotBlank() }
+    ?: System.getenv("MODULE_SIGNATURE")?.takeIf { it.isNotBlank() }
+    ?: "FF9FF61037FF85BEDDBA5C98A3CB7600"
 val updateLog = """
 【功能】
 - 修复 a16+ 插件加载失败的问题
@@ -138,7 +148,7 @@ android {
         val debug by getting {
             versionNameSuffix = ".$buildNum-debug"
             val debugFlags = arrayOf<String>(
-                "-DMODULE_SIGNATURE=FF9FF61037FF85BEDDBA5C98A3CB7600",
+                "-DMODULE_SIGNATURE=$moduleSignature",
                 "-DPKG_NAME=${namespace}",
 //                "-DTEST_SIGNATURE",
             )
@@ -173,7 +183,7 @@ android {
                         "-Oz",
                         "-DNDEBUG",
                         "-DPKG_NAME=${namespace}",
-                        "-DMODULE_SIGNATURE=FF9FF61037FF85BEDDBA5C98A3CB7600"
+                        "-DMODULE_SIGNATURE=$moduleSignature"
                     ).joinToString(" ")
                     arguments(
                         "-DCMAKE_BUILD_TYPE=Release",
