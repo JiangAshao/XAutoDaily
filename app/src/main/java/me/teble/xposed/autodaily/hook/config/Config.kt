@@ -79,12 +79,6 @@ object Config {
         "Lcom/tencent/mobileqq/startup/task/KernelInitTask;" to persistentSetOf(
             "Uid is null, wait for complete"
         ),
-        "Lcom/qzone/reborn/intimate/part/QZoneIntimateSpaceCoverPart;" to persistentSetOf(
-            "QZoneIntimateSpaceCoverPartcheckIn"
-        ),
-        "Lcom/qzone/reborn/intimate/viewmodel/QZIntimateCheckInViewModel;" to persistentSetOf(
-            "QZIntimateCheckInViewModel", "[doCheckInRequest] space id is "
-        )
     )
     const val hooksVersion = 3
     val confuseInfo = obfuscate.mapKeys { (k, _) ->
