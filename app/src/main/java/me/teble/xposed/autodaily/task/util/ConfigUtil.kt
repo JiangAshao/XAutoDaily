@@ -191,7 +191,10 @@ object ConfigUtil {
                     return@let null
                 }
                 // 版本不对应抛出异常
-                return@let Yaml.default.decodeFromString(TaskProperties.serializer(), decodeConfStr)
+                // fork-local: 解密后注入本地自定义任务，见 CustomTasks
+                return@let CustomTasks.inject(
+                    Yaml.default.decodeFromString(TaskProperties.serializer(), decodeConfStr)
+                )
             }
         }
     }
