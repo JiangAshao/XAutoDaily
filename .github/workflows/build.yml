@@ -1,0 +1,80 @@
+name: build-apk
+
+on:
+  push:
+    branches: [level]
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      appVerName:
+        description: "versionName, e.g. 3.0.37-level.1"
+        required: false
+        default: "3.0.37-level"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install SDK / NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-32" "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
+
+      - name: Decode keystore + signing.properties
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for v in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::missing secret $v"
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE_B64" | base64 -d > app/release.keystore
+          keytool -list -keystore app/release.keystore \
+            -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2>&1
+          printf 'storeFilePath=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$GITHUB_WORKSPACE/app/release.keystore" \
+            "$STORE_PASSWORD" \
+            "$KEY_ALIAS" \
+            "$KEY_PASSWORD" > app/signing.properties
+
+      - name: Build release
+        env:
+          MODULE_SIGNATURE: ${{ secrets.MODULE_SIGNATURE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MODULE_SIGNATURE:-}" ]; then
+            echo "::error::missing secret MODULE_SIGNATURE"
+            exit 1
+          fi
+          chmod +x gradlew
+          VER="${{ github.event.inputs.appVerName }}"
+          if [ -z "$VER" ]; then VER="3.0.37-level"; fi
+          ./gradlew :app:assembleRelease \
+            -PappVerName="$VER" \
+            -PmoduleSignature="$MODULE_SIGNATURE" \
+            --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XAutoDaily-${{ github.run_number }}
+          path: |
+            app/release/*.apk
+            app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
