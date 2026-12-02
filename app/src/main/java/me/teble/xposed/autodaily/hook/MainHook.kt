@@ -75,13 +75,11 @@ class MainHook : IXposedHookLoadPackage, IXposedHookZygoteInit {
 
     private val subHookClasses: PersistentSet<Class<out BaseHook>> = persistentSetOf(
         FromServiceMsgHook::class.java,
-        QLogHook::class.java,
         QQSettingSettingActivityHook::class.java,
         SplashActivityHook::class.java,
         JumpActivityHook::class.java,
         ToServiceMsgHook::class.java,
         BugHook::class.java,
-        QZoneIntimateSpaceHook::class.java,
     )
     private lateinit var mLoadPackageParam: LoadPackageParam
     private lateinit var mStartupParam: IXposedHookZygoteInit.StartupParam

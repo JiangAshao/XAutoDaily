@@ -1,12 +1,6 @@
 package me.teble.xposed.autodaily.task.request.impl
 
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.favoriteManager
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.groupSignInManager
 import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.levelTaskManager
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.publicAccountManager
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.qzIntimateSpaceManager
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.sendMessageManager
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.yunDongStepsManager
 import me.teble.xposed.autodaily.task.model.Task
 import me.teble.xposed.autodaily.task.request.ITaskReqUtil
 import me.teble.xposed.autodaily.task.request.model.TaskRequest
@@ -14,7 +8,6 @@ import me.teble.xposed.autodaily.task.request.model.TaskResponse
 import me.teble.xposed.autodaily.task.util.EnvFormatUtil
 import me.teble.xposed.autodaily.utils.LogUtil
 import me.teble.xposed.autodaily.utils.toJsonString
-import java.lang.Integer.min
 
 object FuncTaskReqUtil : ITaskReqUtil {
 
@@ -34,59 +27,6 @@ object FuncTaskReqUtil : ITaskReqUtil {
         var message = ""
         var resultCode = 200
         when {
-            url.startsWith("xa://FavoriteManager/favoriteAllVoter") -> {
-                LogUtil.d("--------favoriteAllVoter-------")
-                val maxPage = paramMap["maxPage"]!!.toInt()
-                val maxDays = paramMap["maxDays"]!!.toInt()
-                LogUtil.d("maxPage: $maxPage, maxDays: $maxDays")
-                val res = favoriteManager.getAllVoter(maxPage, maxDays)
-                LogUtil.d("满足要求点赞列表人数: ${res.size}")
-                var favoriteCnt = 0
-                res.forEach {
-                    LogUtil.d(it.toString())
-                    val cnt = it.availableCnt
-                    val uin = it.uin
-                    if (it.availableCnt > 0) {
-                        Thread.sleep(1000)
-                        if (favoriteManager.syncFavorite(uin, min(cnt.toInt(), 20))) {
-                            favoriteCnt++
-                        }
-                    }
-                }
-                message = "点赞成功: ${favoriteCnt}个, 失败: ${res.size - favoriteCnt}个"
-            }
-            url.startsWith("xa://FavoriteManager/favorite") -> {
-                val uin = paramMap["uin"]!!.toLong()
-                if (!favoriteManager.syncFavorite(uin, 20)) {
-                    message = "执行失败"
-                    resultCode = -1
-                }
-            }
-            url.startsWith("xa://SendMessageManager/sendMessage/friend") -> {
-                val uin = paramMap["uin"]!!
-                val data = paramMap["msg"]!!
-                sendMessageManager.sendTextMessage(uin, data, false)
-            }
-            url.startsWith("xa://SendMessageManager/sendMessage/group") -> {
-                val uin = paramMap["uin"]!!
-                val data = paramMap["msg"]!!
-                sendMessageManager.sendTextMessage(uin, data, true)
-            }
-            url.startsWith("xa://GroupSignInManager/signIn") -> {
-                val groupUin = paramMap["uin"]!!
-                groupSignInManager.syncSignIn(groupUin)
-            }
-            url.startsWith("xa://PublicAccountManager/vipPublicAccountSignIn") -> {
-                publicAccountManager.vipPublicAccountSignIn()
-            }
-            url.startsWith("xa://YunDongStepsManager/reportSteps") -> {
-                val steps = paramMap["steps"]!!.toInt()
-                yunDongStepsManager.reportSteps(steps)
-            }
-            url.startsWith("xa://QZIntimateSpaceManager/doCheckInRequest") -> {
-                val spaceId = paramMap["spaceId"]!!
-                qzIntimateSpaceManager.doCheckInRequest(spaceId)
-            }
             url.startsWith("xa://LevelTaskManager/syncCompleteVideo0720") -> {
                 levelTaskManager.syncCompleteVideo0720()
             }
