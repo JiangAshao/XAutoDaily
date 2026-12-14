@@ -230,9 +230,6 @@ private fun loadSelectionTargets(type: String): List<SelectionTarget> = when (ty
     "guild" -> FunctionPool.guildManager.getGuildInfoList().orEmpty().map {
         SelectionTarget(it.uin, it.name.ifBlank { it.uin })
     }
-    "intimateSpace" -> FunctionPool.intimateSpaceManager.getInfoList().orEmpty().map {
-        SelectionTarget(it.spaceId, it.name.ifBlank { it.spaceId })
-    }
     "lolArea" -> listOf(
         1 to "艾欧尼亚", 2 to "比尔吉沃特", 3 to "祖安", 4 to "诺克萨斯", 5 to "班德尔城",
         6 to "德玛西亚", 7 to "皮尔特沃夫", 8 to "战争学院", 9 to "弗雷尔卓德", 10 to "巨神峰",
