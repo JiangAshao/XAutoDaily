@@ -5,12 +5,9 @@ import cn.hutool.core.date.DateUtil
 import cn.hutool.core.net.URLDecoder
 import cn.hutool.core.net.URLEncodeUtil
 import cn.hutool.core.util.ReUtil
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.miniLoginManager
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.miniProfileManager
 import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool.ticketManager
 import me.teble.xposed.autodaily.hook.utils.QApplicationUtil.currentUin
 import me.teble.xposed.autodaily.hook.utils.VersionUtil
-import me.teble.xposed.autodaily.task.model.MiniProfile
 import me.teble.xposed.autodaily.task.model.RandomEnv
 import me.teble.xposed.autodaily.task.model.Task
 import me.teble.xposed.autodaily.ui.enable
@@ -202,25 +199,6 @@ object EnvFormatUtil {
             }
 
             "client_key" -> ticketManager.getStweb() ?: ""
-            "mini_nick" -> {
-                val miniProfile = (env["mini_profile"] ?: let {
-                    val profile = miniProfileManager.syncGetProfile(env["mini_app_id"] as String)
-                    env["mini_profile"] = profile
-                    profile
-                }) as MiniProfile
-                miniProfile.nick
-            }
-
-            "mini_avatar" -> {
-                val miniProfile = (env["mini_profile"] ?: let {
-                    val profile = miniProfileManager.syncGetProfile(env["mini_app_id"] as String)
-                    env["mini_profile"] = profile
-                    profile
-                }) as MiniProfile
-                miniProfile.avatar
-            }
-
-            "mini_login_code" -> miniLoginManager.syncGetLoginCode(env["mini_app_id"] as String)
 
             else -> {
                 val argValue = env[argName] ?: error("没有找到对应的参数: $argName")

@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
-import me.teble.xposed.autodaily.hook.function.proxy.FunctionPool
 import me.teble.xposed.autodaily.hook.utils.QApplicationUtil
 import me.teble.xposed.autodaily.ui.LocalHostAccount
 import me.teble.xposed.autodaily.ui.LocalHostAccountReady
@@ -217,19 +216,6 @@ fun CheckTargetsOverlayUI(
 }
 
 private fun loadSelectionTargets(type: String): List<SelectionTarget> = when (type) {
-    "friend" -> FunctionPool.friendsManager.getFriends().orEmpty().map {
-        SelectionTarget(
-            id = it.uin,
-            title = it.remark?.takeIf(String::isNotBlank) ?: it.nike.ifBlank { it.uin },
-            keywords = "${it.nike} ${it.remark.orEmpty()}"
-        )
-    }
-    "group" -> FunctionPool.troopManager.getTroopInfoList().orEmpty().map {
-        SelectionTarget(it.uin, it.name.ifBlank { it.uin })
-    }
-    "guild" -> FunctionPool.guildManager.getGuildInfoList().orEmpty().map {
-        SelectionTarget(it.uin, it.name.ifBlank { it.uin })
-    }
     "lolArea" -> listOf(
         1 to "艾欧尼亚", 2 to "比尔吉沃特", 3 to "祖安", 4 to "诺克萨斯", 5 to "班德尔城",
         6 to "德玛西亚", 7 to "皮尔特沃夫", 8 to "战争学院", 9 to "弗雷尔卓德", 10 to "巨神峰",
@@ -238,7 +224,8 @@ private fun loadSelectionTargets(type: String): List<SelectionTarget> = when (ty
         21 to "教育网专区", 22 to "影流", 23 to "守望之海", 24 to "征服之海", 25 to "卡拉曼达",
         26 to "巨龙之巢", 27 to "皮城警备", 30 to "男爵领域", 31 to "峡谷之巅"
     ).map { (id, name) -> SelectionTarget(id.toString(), name) }
-    else -> error("不支持的选择类型：$type")
+    // fork-local: 好友/群/频道等目标选择依赖的模块已移除
+    else -> emptyList()
 }
 
 @Composable
